@@ -37,32 +37,31 @@ def parse_positive(text, message):
 
 def stock_summary(books):
     """Trả về bộ (số đầu sách, tổng số cuốn tồn, tổng giá trị tồn = tổng số cuốn × giá của từng đầu sách)."""
-    total_qty = 0
-    total_value = 0
-    # Duyệt từng đầu sách để cộng dồn số cuốn và trị giá tồn kho
-    for book in books:
-        total_qty += book[2]
-        total_value += book[2] * book[3]
-    return len(books), total_qty, total_value
+    tong_cuon = 0
+    tong_gia_tri = 0
+    for b in books:
+        tong_cuon += b[2]
+        tong_gia_tri += b[2] * b[3]
+    return len(books), tong_cuon, tong_gia_tri
 
 
 def find_book(books, code):
     """Đầu sách có mã code (không phân biệt hoa thường, bỏ khoảng trắng hai đầu) hoặc None."""
-    target_code = code.strip().upper()
-    if target_code == "":
+    ma_tim = code.strip().upper()
+    if ma_tim == "":
         return None
 
-    for book in books:
-        if book[0].upper() == target_code:
-            return book
+    for b in books:
+        if b[0].upper() == ma_tim:
+            return b
     return None
 
 
 def add_stock(book, qty_text):
     """Cộng thêm số cuốn vào đầu sách đã có, trả về số tồn mới.
     Số lượng sai báo ValueError("Số lượng phải là số nguyên dương")."""
-    qty = parse_positive(qty_text, "Số lượng phải là số nguyên dương")
-    book[2] += qty
+    them = parse_positive(qty_text, "Số lượng phải là số nguyên dương")
+    book[2] += them
     return book[2]
 
 
@@ -70,46 +69,46 @@ def add_book(books, code, title, price_text, qty_text):
     """Thêm đầu sách mới vào cuối kho, trả về đầu sách mới. Lỗi (kho giữ nguyên):
     "Mã sách không được để trống", "Mã sách <MÃ> đã có trong kho", "Tên sách không được để trống",
     "Giá bán phải là số nguyên dương", "Số lượng phải là số nguyên dương"."""
-    clean_code = code.strip().upper()
-    if clean_code == "":
+    ma_sach = code.strip().upper()
+    if ma_sach == "":
         raise ValueError("Mã sách không được để trống")
 
-    # Kiểm tra mã sách đã có trong kho hay chưa
-    if find_book(books, clean_code) is not None:
-        raise ValueError(f"Mã sách {clean_code} đã có trong kho")
+    if find_book(books, ma_sach) is not None:
+        raise ValueError(f"Mã sách {ma_sach} đã có trong kho")
 
-    clean_title = title.strip()
-    if clean_title == "":
+    ten_sach = title.strip()
+    if ten_sach == "":
         raise ValueError("Tên sách không được để trống")
 
-    price = parse_positive(price_text, "Giá bán phải là số nguyên dương")
-    qty = parse_positive(qty_text, "Số lượng phải là số nguyên dương")
+    # Kiểm tra giá và số lượng xong xuôi mới thêm vào kho
+    gia_ban = parse_positive(price_text, "Giá bán phải là số nguyên dương")
+    so_luong = parse_positive(qty_text, "Số lượng phải là số nguyên dương")
 
-    new_book = [clean_code, clean_title, qty, price]
-    books.append(new_book)
-    return new_book
+    sach_moi = [ma_sach, ten_sach, so_luong, gia_ban]
+    books.append(sach_moi)
+    return sach_moi
 
 
 def sell_book(books, code, qty_text):
     """Bán qty cuốn, trả về đầu sách sau khi bán. Lỗi (kho giữ nguyên): "Mã sách <MÃ> không có trong kho",
     "Số lượng phải là số nguyên dương", "Không đủ sách: còn <n> cuốn"."""
-    clean_code = code.strip().upper()
-    book = find_book(books, clean_code)
-    if book is None:
-        raise ValueError(f"Mã sách {clean_code} không có trong kho")
+    ma_sach = code.strip().upper()
+    sach = find_book(books, ma_sach)
+    if sach is None:
+        raise ValueError(f"Mã sách {ma_sach} không có trong kho")
 
-    qty = parse_positive(qty_text, "Số lượng phải là số nguyên dương")
-    if qty > book[2]:
-        raise ValueError(f"Không đủ sách: còn {book[2]} cuốn")
+    so_ban = parse_positive(qty_text, "Số lượng phải là số nguyên dương")
+    if so_ban > sach[2]:
+        raise ValueError(f"Không đủ sách: còn {sach[2]} cuốn")
 
-    book[2] -= qty
-    return book
+    sach[2] -= so_ban
+    return sach
 
 
 def top_stock(books, k):
     """List k đầu sách tồn nhiều nhất, nhiều trước; bằng nhau thì giữ thứ tự trong kho; không làm đổi thứ tự của books."""
     if k <= 0:
         return []
-    # Tạo danh sách mới đã sắp xếp ổn định theo số tồn giảm dần, không sửa books gốc
-    sorted_books = sorted(books, key=lambda book: book[2], reverse=True)
-    return sorted_books[:k]
+    # Dùng sorted để tạo list mới, giữ nguyên thứ tự kho ban đầu
+    ds_xep = sorted(books, key=lambda b: b[2], reverse=True)
+    return ds_xep[:k]

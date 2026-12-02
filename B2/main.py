@@ -19,48 +19,48 @@ def show_books(books):
         print("Kho sách đang trống.")
         return
 
-    # In từng đầu sách kèm số thứ tự từ 1
-    for index, book in enumerate(books, start=1):
-        print(f"{index}. {format_book(book)}")
+    for i in range(len(books)):
+        print(f"{i + 1}. {format_book(books[i])}")
 
-    title_count, total_qty, total_val = stock_summary(books)
-    print(f"Tổng: {title_count} đầu sách, {total_qty} cuốn, trị giá {money(total_val)}")
+    so_dau_sach, tong_cuon, tri_gia = stock_summary(books)
+    print(f"Tổng: {so_dau_sach} đầu sách, {tong_cuon} cuốn, trị giá {money(tri_gia)}")
 
 
 def receive_menu(books):
     """Chức năng 2: hỏi mã; mã đã có thì chỉ hỏi số lượng nhập thêm, mã mới thì hỏi tên, giá, số lượng."""
-    code = input("Mã sách: ")
-    book = find_book(books, code)
+    ma_nhap = input("Mã sách: ")
+    sach = find_book(books, ma_nhap)
 
-    if book is not None:
-        print(f"Mã đã có: {book[1]} (tồn {book[2]}).")
-        qty_text = input("Số lượng nhập thêm: ")
+    # Nếu mã đã có sẵn trong kho thì chỉ cộng thêm tồn
+    if sach is not None:
+        print(f"Mã đã có: {sach[1]} (tồn {sach[2]}).")
+        sl_them = input("Số lượng nhập thêm: ")
         try:
-            new_qty = add_stock(book, qty_text)
-            print(f"Đã cộng thêm sách. Tồn mới: {new_qty}.")
-        except ValueError as error:
-            print(f"Lỗi: {error}")
+            ton_moi = add_stock(sach, sl_them)
+            print(f"Đã cộng thêm sách. Tồn mới: {ton_moi}.")
+        except ValueError as e:
+            print(f"Lỗi: {e}")
     else:
-        title = input("Tên sách: ")
-        price_text = input("Giá bán (đồng): ")
-        qty_text = input("Số lượng nhập: ")
+        ten_sach = input("Tên sách: ")
+        gia_ban = input("Giá bán (đồng): ")
+        sl_nhap = input("Số lượng nhập: ")
         try:
-            new_book = add_book(books, code, title, price_text, qty_text)
-            print(f"Đã thêm sách mới {new_book[0]}. Kho có {len(books)} đầu sách.")
-        except ValueError as error:
-            print(f"Lỗi: {error}")
+            sach_moi = add_book(books, ma_nhap, ten_sach, gia_ban, sl_nhap)
+            print(f"Đã thêm sách mới {sach_moi[0]}. Kho có {len(books)} đầu sách.")
+        except ValueError as e:
+            print(f"Lỗi: {e}")
 
 
 def sell_menu(books):
     """Chức năng 3: hỏi mã và số lượng bán; in kết quả hoặc "Lỗi: <thông báo>"."""
-    code = input("Mã sách: ")
-    qty_text = input("Số lượng bán: ")
+    ma_nhap = input("Mã sách: ")
+    sl_ban = input("Số lượng bán: ")
 
     try:
-        sold_book = sell_book(books, code, qty_text)
-        print(f"Đã bán. {sold_book[1]} còn {sold_book[2]} cuốn.")
-    except ValueError as error:
-        print(f"Lỗi: {error}")
+        sach_da_ban = sell_book(books, ma_nhap, sl_ban)
+        print(f"Đã bán. {sach_da_ban[1]} còn {sach_da_ban[2]} cuốn.")
+    except ValueError as e:
+        print(f"Lỗi: {e}")
 
 
 def top_menu(books):
@@ -70,28 +70,28 @@ def top_menu(books):
         return
 
     print("Top 3 sách tồn nhiều nhất:")
-    for index, book in enumerate(top_stock(books, 3), start=1):
-        print(f"{index}. {format_book(book)}")
+    ds_top = top_stock(books, 3)
+    for idx, b in enumerate(ds_top, 1):
+        print(f"{idx}. {format_book(b)}")
 
 
 def main():
     """Vòng lặp menu: đọc lựa chọn 1-5, gọi chức năng tương ứng; lựa chọn sai in thông báo và hỏi lại."""
     books = make_books()
 
-    # Lặp menu liên tục cho tới khi người dùng chọn Thoát (5)
     while True:
         show_menu()
-        choice = input("Chọn chức năng (1-5): ").strip()
+        lua_chon = input("Chọn chức năng (1-5): ").strip()
 
-        if choice == "1":
+        if lua_chon == "1":
             show_books(books)
-        elif choice == "2":
+        elif lua_chon == "2":
             receive_menu(books)
-        elif choice == "3":
+        elif lua_chon == "3":
             sell_menu(books)
-        elif choice == "4":
+        elif lua_chon == "4":
             top_menu(books)
-        elif choice == "5":
+        elif lua_chon == "5":
             print("Đã đóng sổ kho. Hẹn gặp lại!")
             break
         else:
